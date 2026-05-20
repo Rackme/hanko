@@ -10,6 +10,16 @@ export interface ModuleOptions {
   apiURL?: string
   registerComponents?: boolean
   augmentContext?: boolean
+  /**
+   * Register a client plugin that redirects to `redirects.login` when the
+   * Hanko SDK fires `session-expired` or `user-logged-out`. These events
+   * are broadcast across tabs via BroadcastChannel, so enabling this keeps
+   * every open tab in sync when the user logs out in one tab or their
+   * session expires while a tab is idle.
+   *
+   * Off by default — enable explicitly to preserve backwards compatibility.
+   */
+  syncSessionEvents?: boolean
   cookieName?: string
   cookieSameSite?: CookieSameSite
   cookieDomain?: string
@@ -40,6 +50,7 @@ export default defineNuxtModule<ModuleOptions>({
     apiURL: '',
     registerComponents: true,
     augmentContext: true,
+    syncSessionEvents: false,
     cookieName: 'hanko',
     redirects: {
       login: '/login',
@@ -94,6 +105,10 @@ export default defineNuxtModule<ModuleOptions>({
           path: resolver.resolve('./runtime/auth.d.ts'),
         })
       })
+    }
+
+    if (options.syncSessionEvents) {
+      addPlugin(resolver.resolve('./runtime/plugins/sync-session-events.client'))
     }
 
     for (const name of ['logged-in', 'logged-out']) {

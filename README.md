@@ -45,6 +45,7 @@ export default defineNuxtConfig({
     // },
     // registerComponents: true,
     // augmentContext: true,
+    // syncSessionEvents: false,
     // components: {
     //   shadow: true,
     //   injectStyles: true,
@@ -91,6 +92,22 @@ You can also create your own middleware for full control.
 By default you can access a verified JWT context on `event.context.hanko`. (It will be undefined if the user is not logged in.) If you want to handle this yourself you can set `augmentContext: false`.
 
 `verifyHankoEvent` is exposed in the Nitro part of your app to expose the underlying utility used to create `event.context.hanko` if you want to handle things manually.
+
+### Cross-tab session sync
+
+The Hanko SDK broadcasts `session-expired` and `user-logged-out` events to every open tab via a [`BroadcastChannel`](https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel). The `hanko-logged-in` route middleware reacts to `user-logged-out` while the user sits on a protected page, but neither event is handled globally — so if a logout happens in tab A, or a session expires while tab B is idle on a non-protected page, those tabs only catch up on the next navigation.
+
+Set `syncSessionEvents: true` to register a global client plugin that redirects to `redirects.login` (preserving the current path as `?redirect=`) the moment either event fires. Off by default for backwards compatibility.
+
+```ts
+export default defineNuxtConfig({
+  modules: ['@nuxtjs/hanko'],
+  hanko: {
+    apiURL: '<YOUR_API_URL>',
+    syncSessionEvents: true,
+  },
+})
+```
 
 ## 💻 Development
 
